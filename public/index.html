@@ -3,118 +3,282 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Ask About Dhairya</title>
+  <title>Dhairya</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background: #1a1a1a;
-      color: white;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      height: 100vh;
+      color: #e0e0e0;
+      background: #111111;
+      min-height: 100vh;
+    }
+
+    a { color: #7eb8f7; text-decoration: none; }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 8rem;
+    }
+
+    .hero { padding: 3rem 0 2rem; }
+    .hero h1 { font-size: 2rem; font-weight: 500; margin-bottom: 0.5rem; color: #ffffff; }
+    .hero p { font-size: 1rem; color: #aaaaaa; line-height: 1.7; max-width: 520px; }
+
+    .badge {
+      display: inline-block;
+      background: #1e1e1e;
+      border: 0.5px solid #333333;
+      border-radius: 8px;
+      font-size: 12px;
+      padding: 3px 10px;
+      margin: 0.5rem 0.25rem 0 0;
+      color: #aaaaaa;
+    }
+
+    section { margin: 2.5rem 0; }
+    section h2 {
+      font-size: 13px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #666666;
+      margin-bottom: 1rem;
+    }
+
+    .project-card {
+      background: #1a1a1a;
+      border: 0.5px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .project-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 0.25rem; color: #ffffff; }
+    .project-card p { font-size: 13px; color: #888888; line-height: 1.6; }
+
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill {
+      background: #1a1a1a;
+      border: 0.5px solid #2a2a2a;
+      border-radius: 8px;
+      font-size: 13px;
+      padding: 5px 12px;
+      color: #cccccc;
+    }
+
+    /* Chat widget */
+    .chat-bubble {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 400;
-      color: #e0e0e0;
-    }
-
-    .input-wrapper {
-      display: flex;
-      align-items: center;
-      background: #2e2e2e;
-      border-radius: 999px;
-      padding: 12px 16px;
-      width: 580px;
+      align-items: flex-end;
       gap: 10px;
     }
 
-    .input-wrapper span {
-      color: #888;
-      font-size: 1.2rem;
-      cursor: pointer;
-    }
-
-    input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: white;
-      font-size: 0.95rem;
-    }
-
-    input::placeholder { color: #888; }
-
-    button {
-      background: #555;
-      border: none;
+    .chat-toggle {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      width: 32px;
-      height: 32px;
-      color: white;
-      cursor: pointer;
-      font-size: 1rem;
+      background: #1a1a1a;
+      border: 0.5px solid #333333;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s;
+      cursor: pointer;
+      font-size: 20px;
+      color: #e0e0e0;
     }
 
-    button:hover { background: #777; }
+    .chat-box {
+      background: #1a1a1a;
+      border: 0.5px solid #2a2a2a;
+      border-radius: 12px;
+      width: 320px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-box.open { display: flex; }
 
-    #response {
-      color: #aaa;
-      font-size: 0.95rem;
-      max-width: 580px;
-      text-align: center;
+    .chat-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 0.5px solid #2a2a2a;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e0e0e0;
+    }
+    .chat-header span { font-size: 12px; color: #666666; font-weight: 400; }
+
+    .chat-messages {
+      padding: 0.75rem 1rem;
+      min-height: 180px;
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
       line-height: 1.6;
     }
+
+    .msg {
+      padding: 7px 10px;
+      border-radius: 8px;
+      max-width: 90%;
+    }
+    .msg.user {
+      background: #2a2a2a;
+      align-self: flex-end;
+      color: #e0e0e0;
+    }
+    .msg.bot {
+      background: #111111;
+      border: 0.5px solid #2a2a2a;
+      align-self: flex-start;
+      color: #cccccc;
+    }
+
+    .chat-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.6rem 0.75rem;
+      border-top: 0.5px solid #2a2a2a;
+    }
+    .chat-input-row input {
+      flex: 1;
+      font-size: 13px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #e0e0e0;
+    }
+    .chat-input-row input::placeholder { color: #555555; }
+
+    .send-btn {
+      background: transparent;
+      border: 0.5px solid #333333;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #e0e0e0;
+      font-size: 14px;
+    }
+    .send-btn:hover { background: #2a2a2a; }
   </style>
 </head>
 <body>
 
-  <h1>What's on your mind today?</h1>
+  <div class="container">
+    <div class="hero">
+      <h1>Dhairya</h1>
+      <p>2nd year B.Tech student in AI & Data Science at GGSIPU. Building backend systems, solving DSA problems, and exploring ML — one project at a time.</p>
+      <div>
+        <span class="badge">Node.js</span>
+        <span class="badge">Express</span>
+        <span class="badge">MongoDB</span>
+        <span class="badge">C++ / DSA</span>
+        <span class="badge">NumPy</span>
+        <span class="badge">Pandas</span>
+      </div>
+    </div>
 
-  <div class="input-wrapper">
-    <span>+</span>
-    <input type="text" id="userInput" placeholder="Ask anything about Dhairya..." />
-    <button onclick="sendMessage()">↑</button>
+    <section>
+      <h2>Projects</h2>
+      <div class="project-card">
+        <h3>URL Shortener</h3>
+        <p>REST API built with Node.js, Express, and MongoDB. Accepts a long URL and returns a short ID that redirects to the original.</p>
+      </div>
+      <div class="project-card">
+        <h3>AI Portfolio Assistant</h3>
+        <p>A portfolio chatbot powered by Groq (LLaMA 3.1). Ask it anything about me and it answers using a custom system prompt.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <div class="skills">
+        <span class="skill">DSA in C++</span>
+        <span class="skill">Node.js</span>
+        <span class="skill">Express</span>
+        <span class="skill">MongoDB</span>
+        <span class="skill">Mongoose</span>
+        <span class="skill">NumPy</span>
+        <span class="skill">Pandas</span>
+        <span class="skill">REST APIs</span>
+      </div>
+    </section>
   </div>
 
-  <div id="response"></div>
+  <div class="chat-bubble">
+    <div class="chat-box" id="chatBox">
+      <div class="chat-header">
+        Ask me anything <span>AI-powered</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Hi! Ask me anything about Dhairya — his skills, projects, or background.</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Type a question..." />
+        <button class="send-btn" onclick="sendMsg()">↑</button>
+      </div>
+    </div>
+    <button class="chat-toggle" onclick="toggleChat()">💬</button>
+  </div>
 
   <script>
-    async function sendMessage() {
-      const input = document.getElementById('userInput');
-      const responseDiv = document.getElementById('response');
-      const message = input.value.trim();
+  function toggleChat() {
+    const box = document.getElementById('chatBox');
+    box.classList.toggle('open');
+  }
 
-      if (!message) return;
+  async function sendMsg() {
+    const input = document.getElementById('chatInput');
+    const messages = document.getElementById('chatMessages');
+    const text = input.value.trim();
+    if (!text) return;
 
-      responseDiv.textContent = 'Thinking...';
-      input.value = '';
+    const userDiv = document.createElement('div');
+    userDiv.className = 'msg user';
+    userDiv.textContent = text;
+    messages.appendChild(userDiv);
+    input.value = '';
 
+    const thinkingDiv = document.createElement('div');
+    thinkingDiv.className = 'msg bot';
+    thinkingDiv.textContent = 'Thinking...';
+    messages.appendChild(thinkingDiv);
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
       const res = await fetch('/api/about', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message })
+        body: JSON.stringify({ message: text })
       });
-
       const data = await res.json();
-      responseDiv.textContent = data.message;
+      thinkingDiv.textContent = data.message;
+    } catch (e) {
+      thinkingDiv.textContent = 'Something went wrong.';
     }
+    messages.scrollTop = messages.scrollHeight;
+  }
 
-    document.getElementById('userInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') sendMessage();
-    });
-  </script>
+  document.getElementById('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendMsg();
+  });
+</script>
 
 </body>
 </html>
